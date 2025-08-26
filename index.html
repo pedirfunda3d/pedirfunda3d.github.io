@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Funda 3D — Pedir</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#0b76ef;--muted:#667085;--bg:#f7f9fc;--card:#ffffff}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#0b2236;background:var(--bg)}
+    header{background:linear-gradient(90deg,#0b76ef,#5ac1ff);color:#fff;padding:18px 20px}
+    .container{max-width:1100px;margin:18px auto;padding:0 20px}
+    h1{margin:0;font-weight:600;font-size:20px}
+    nav{display:flex;gap:12px;align-items:center}
+    .navlink{color:rgba(255,255,255,0.95);text-decoration:none;padding:8px 10px;border-radius:8px}
+    .navlink.active{background:rgba(255,255,255,0.12)}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:22px;margin-top:22px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 8px 30px rgba(12,40,80,0.06);overflow:hidden}
+    .step{padding:12px;border-radius:10px;margin-bottom:12px;transition:transform .28s,box-shadow .2s}
+    label{display:block;font-size:0.9rem;font-weight:600;margin-bottom:8px}
+    select,input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #e6eefc;font-size:0.95rem}
+    .muted{color:var(--muted);font-size:0.9rem}
+    .small{font-size:0.85rem}
+    .hidden{display:none;opacity:0;transform:translateY(8px);max-height:0;overflow:hidden;transition:all .35s ease}
+    .visible{display:block;opacity:1;transform:none;max-height:2000px}
+    .filaments{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .filament{flex:0 0 48%;display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;border:1px solid #eef6ff;cursor:pointer;transition:transform .18s}
+    .filament:hover{transform:translateY(-4px)}
+    .thumb{width:52px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .ghost{background:transparent;border:1px solid #e6eefc;padding:10px;border-radius:10px}
+    .summary{position:sticky;top:28px}
+    .line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #f1f5fb}
+    .animate{animation:fadeInUp .45s ease both}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    footer{margin:28px 0;color:var(--muted);font-size:0.9rem;text-align:center}
+    .model-list{max-height:200px;overflow:auto;border:1px solid #eef6ef;border-radius:8px;padding:6px}
+    .model-item{padding:8px;border-radius:8px;cursor:pointer}
+    .model-item:hover{background:#f3fbff}
+    .modal-back{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+    .modal{background:#fff;border-radius:12px;padding:18px;max-width:720px;width:100%;max-height:80vh;overflow:auto}
+    .modal h3{margin-top:0}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}.summary{position:relative;top:auto}}
+  </style>
+
+  <!-- EmailJS v4 (recommended) -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h1>Funda 3D — Pedir</h1>
+        <div class="muted">Contacto profesional para fundas personalizadas. Coste: <strong>10 €</strong>.</div>
+      </div>
+      <nav>
+        <a href="#" id="navPedir" class="navlink active">Pedir</a>
+        <div style="width:1px;background:rgba(255,255,255,0.12);height:28px;margin:0 8px"></div>
+        <div style="font-weight:600">Contáctame: <a href="mailto:juanraef2020@gmail.com" style="color:#fff;text-decoration:underline">juanraef2020@gmail.com</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="productSection" style="display:block">
+      <div class="grid">
+        <section>
+          <div class="card animate">
+            <h2>Datos del Móvil</h2>
+            <p class="muted small">Selecciona Marca → Modelo → Versión. Usa el buscador si hay muchos modelos.</p>
+
+            <div id="step-brand" class="step" style="margin-top:12px">
+              <label>Marca</label>
+              <select id="brandSelect">
+                <option value="">-- Elige marca --</option>
+                <option value="Apple">Apple</option>
+                <option value="Samsung">Samsung</option>
+                <option value="Xiaomi">Xiaomi</option>
+                <option value="Redmi">Redmi</option>
+                <option value="Poco">Poco</option>
+                <option value="Google">Google</option>
+                <option value="OnePlus">OnePlus</option>
+                <option value="OPPO">OPPO</option>
+                <option value="Realme">Realme</option>
+                <option value="Motorola">Motorola</option>
+                <option value="Huawei">Huawei</option>
+                <option value="Honor">Honor</option>
+                <option value="Sony">Sony</option>
+                <option value="Asus">Asus</option>
+                <option value="Vivo">Vivo</option>
+                <option value="Nokia">Nokia</option>
+                <option value="LG">LG</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+
+            <div id="step-model" class="step hidden">
+              <label>Modelo</label>
+              <input id="modelSearch" type="search" placeholder="Busca modelo (ej: Redmi Note 13)" />
+              <div id="modelList" class="model-list small" role="list"></div>
+            </div>
+
+            <div id="step-version" class="step hidden">
+              <label>Versión</label>
+              <select id="versionSelect"></select>
+            </div>
+
+            <div id="step-pattern" class="step hidden">
+              <label>Patrón</label>
+              <select id="patternSelect">
+                <option value="Liso">Liso</option>
+                <option value="Geometrico">Geométrico</option>
+                <option value="Rejilla">Rejilla</option>
+                <option value="Organico">Orgánico</option>
+                <option value="Celdas">Celdas</option>
+                <option value="Otro">Otro</option>
+              </select>
+              <input id="patternOther" class="hidden" placeholder="Describe el patrón" />
+            </div>
+
+            <div id="step-filament" class="step hidden">
+              <label>Tipo y color de filamento</label>
+              <div class="filaments">
+                <div class="filament" data-value="TPU Luminiscente" role="button" tabindex="0">
+                  <div class="thumb" style="background:radial-gradient(circle at 30% 30%,#9af,#036);color:#fff">TPU</div>
+                  <div><div style="font-weight:600">TPU que brilla en la oscuridad</div><div class="small muted">Flexible · Luminiscente</div></div>
+                </div>
+                <div class="filament" data-value="PETG Dorado" role="button" tabindex="0">
+                  <div class="thumb" style="background:linear-gradient(90deg,#ffd27f,#b8860b);color:#102">PETG</div>
+                  <div><div style="font-weight:600">PETG dorado</div><div class="small muted">Rígido · Muy resistente</div></div>
+                </div>
+                <div class="filament" data-value="PETG Transparente Multicolor" role="button" tabindex="0">
+                  <div class="thumb" style="background:linear-gradient(90deg,#ffa8e6,#a8fff2);">MC</div>
+                  <div><div style="font-weight:600">PETG transparente multicolor</div><div class="small muted">Rígido · Translúcido</div></div>
+                </div>
+                <div class="filament" data-value="PLA Estándar" role="button" tabindex="0">
+                  <div class="thumb" style="background:linear-gradient(90deg,#e6e6e6,#cfcfcf);">PLA</div>
+                  <div><div style="font-weight:600">PLA estándar</div><div class="small muted">Rígido · Fácil</div></div>
+                </div>
+              </div>
+              <input id="filamentInput" type="hidden" name="filament" />
+            </div>
+
+            <div id="step-instructions" class="step hidden">
+              <label>Instrucciones adicionales</label>
+              <textarea id="instructions" rows="4" placeholder="Medidas, texto a grabar, acabados..."></textarea>
+            </div>
+
+          </div>
+
+          <div class="card animate" style="margin-top:12px">
+            <h2>Datos Personales</h2>
+            <div class="step"><label>Nombre</label><input id="firstName" /></div>
+            <div class="step"><label>Apellidos</label><input id="lastName" /></div>
+            <div class="step"><label>Nombre para la funda</label><input id="nameOnCase" /></div>
+            <div class="step"><label>Tu email</label><input id="contactEmail" type="email" /></div>
+            <div class="step"><label>Teléfono</label><input id="phone" /></div>
+
+            <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+              <div style="flex:1"><div class="muted small">Coste estimado</div><div style="font-weight:700;font-size:18px">10 €</div></div>
+              <div><button id="pedirBtn" type="button" class="btn">Pedir</button></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="summary">
+          <div class="card animate">
+            <h3>Resumen</h3>
+            <div id="summaryLines">
+              <div class="line"><div class="muted">Producto</div><div>Funda Personalizada</div></div>
+              <div class="line"><div class="muted">Marca</div><div id="sumBrand">—</div></div>
+              <div class="line"><div class="muted">Modelo</div><div id="sumModel">—</div></div>
+              <div class="line"><div class="muted">Versión</div><div id="sumVersion">—</div></div>
+              <div class="line"><div class="muted">Patrón</div><div id="sumPattern">—</div></div>
+              <div class="line"><div class="muted">Filamento</div><div id="sumFilament">—</div></div>
+              <div class="line"><div class="muted">Instrucciones</div><div id="sumInstructions">—</div></div>
+              <div class="line"><div class="muted">Nombre</div><div id="sumName">—</div></div>
+              <div class="line"><div class="muted">Email</div><div id="sumEmail">—</div></div>
+              <div class="line"><div class="muted">Teléfono</div><div id="sumPhone">—</div></div>
+              <div class="line"><div class="muted">Coste</div><div>10 €</div></div>
+            </div>
+            <div style="margin-top:12px;font-size:0.9rem;color:var(--muted)">Al pulsar <strong>Pedir</strong> se abrirá un resumen. No hay proceso de pago en esta web.</div>
+          </div>
+        </aside>
+      </div>
+      <footer style="margin-top:14px">Contacto directo: <a href="mailto:juanraef2020@gmail.com">juanraef2020@gmail.com</a></footer>
+    </section>
+
+    <footer style="margin-top:18px;color:var(--muted)">Creado profesionalmente. Añade reCAPTCHA y un backend para producción.</footer>
+  </main>
+
+  <div id="modalBack" class="modal-back" role="dialog" aria-hidden="true">
+    <div class="modal" role="document">
+      <h3>Confirmar pedido</h3>
+      <div id="modalContent" style="font-size:0.95rem;margin-top:10px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button id="modalCancel" type="button" class="ghost">Cancelar</button>
+        <button id="modalConfirm" type="button" class="btn">Confirmar y enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function(){
+    // =================================================================
+    // CONFIGURACIÓN PARA ENVIAR CORREOS - ¡IMPORTANTE!
+    // =================================================================
+    // Para que el formulario envíe correos, necesitas una cuenta gratuita de EmailJS.
+    // Sigue estos 3 pasos:
+    //
+    // 1. CREA UNA CUENTA en https://www.emailjs.com/
+    //
+    // 2. CONECTA TU CORREO:
+    //    - En tu panel de EmailJS, ve a "Email Services" y añade un servicio (ej: Gmail).
+    //    - Sigue los pasos para conectar tu cuenta de correo. Al final, obtendrás un "Service ID".
+    //
+    // 3. CREA UNA PLANTILLA DE CORREO:
+    //    - Ve a "Email Templates" y crea una nueva plantilla.
+    //    - Diseña cómo quieres recibir el correo. Puedes usar variables como {{brand}}, {{model}}, {{name}}, etc.
+    //    - Guarda la plantilla. Anota el "Template ID" que aparece en la configuración.
+    //
+    // 4. OBTÉN TU CLAVE PÚBLICA:
+    //    - En tu cuenta de EmailJS, ve a la sección "Account" y copia tu "Public Key".
+    //
+    // 5. PEGA TUS CLAVES AQUÍ ABAJO:
+    // =================================================================
+    const EMAILJS_PUBLIC_KEY = 'HncFTqzuJMrLl3U7v'; // <-- PASO 4
+    const EMAILJS_SERVICE_ID = 'service_71z0rdv'; // <-- PASO 2
+    const EMAILJS_TEMPLATE_ID = 'template_ipgdxwp'; // <-- PASO 3
+    const OWNER_EMAIL = 'juanraef2020@gmail.com'; // El email a donde llegarán los pedidos
+
+    // --- Base de datos de móviles ---
+    const MODELS = {
+      'Apple': ['iPhone 15', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11', 'iPhone SE', 'iPhone XS', 'iPhone XR'],
+      'Samsung': ['Galaxy S24', 'Galaxy S23', 'Galaxy S22', 'Galaxy S21', 'Galaxy S20', 'Galaxy Z Fold', 'Galaxy Z Flip', 'Galaxy A5x', 'Galaxy A3x', 'Galaxy A1x', 'Galaxy M3x', 'Galaxy M2x', 'Galaxy M1x', 'Galaxy Note20'],
+      'Xiaomi': ['Xiaomi 14', 'Xiaomi 13', 'Xiaomi 12', 'Xiaomi Mi 11', 'Xiaomi Mi 10'],
+      'Redmi': ['Redmi Note 13', 'Redmi Note 12', 'Redmi Note 11', 'Redmi Note 10', 'Redmi Note 9', 'Redmi 13', 'Redmi 12', 'Redmi 10', 'Redmi 9', 'Redmi K-Series', 'Redmi A-Series'],
+      'Poco': ['Poco F6', 'Poco F5', 'Poco F4', 'Poco F3', 'Poco X6', 'Poco X5', 'Poco X4', 'Poco X3', 'Poco M6', 'Poco M5', 'Poco M4', 'Poco M3', 'Poco C-Series'],
+      'Google': ['Pixel 8', 'Pixel 7', 'Pixel 6', 'Pixel 5', 'Pixel 4a', 'Pixel Fold'],
+      'OnePlus': ['OnePlus 12', 'OnePlus 11', 'OnePlus 10', 'OnePlus 9', 'OnePlus 8', 'OnePlus Nord', 'OnePlus Open'],
+      'OPPO': ['Oppo Find X', 'Oppo Reno', 'Oppo A series', 'Oppo F series', 'Oppo K series'],
+      'Realme': ['Realme GT', 'Realme Narzo', 'Realme 12', 'Realme 11', 'Realme 10', 'Realme 9', 'Realme 8', 'Realme 7', 'Realme C-Series'],
+      'Motorola': ['Moto Edge', 'Moto G', 'Moto Razr', 'Moto One'],
+      'Honor': ['Honor Magic', 'Honor 90', 'Honor 80', 'Honor 70', 'Honor 60', 'Honor 50', 'Honor X-Series'],
+      'Vivo': ['Vivo X-Series', 'Vivo V-Series', 'Vivo Y-Series', 'Vivo iQOO'],
+      'Sony': ['Sony Xperia 1', 'Sony Xperia 5', 'Sony Xperia 10'],
+      'Asus': ['Asus ROG Phone', 'Asus Zenfone'],
+      'Nokia': ['Nokia G-Series', 'Nokia X-Series', 'Nokia C-Series'],
+      'LG': ['LG Velvet', 'LG Wing']
+    };
+    const VERSIONS = {
+      'iPhone 15': ['15', '15 Plus', '15 Pro', '15 Pro Max'],
+      'iPhone 14': ['14', '14 Plus', '14 Pro', '14 Pro Max'],
+      'iPhone 13': ['13', '13 Mini', '13 Pro', '13 Pro Max'],
+      'iPhone 12': ['12', '12 Mini', '12 Pro', '12 Pro Max'],
+      'iPhone 11': ['11', '11 Pro', '11 Pro Max'],
+      'iPhone SE': ['SE (2022)', 'SE (2020)'],
+      'iPhone XS': ['XS', 'XS Max'],
+      'Galaxy S24': ['S24', 'S24+', 'S24 Ultra'],
+      'Galaxy S23': ['S23', 'S23+', 'S23 Ultra', 'S23 FE'],
+      'Galaxy S22': ['S22', 'S22+', 'S22 Ultra'],
+      'Galaxy S21': ['S21', 'S21+', 'S21 Ultra', 'S21 FE'],
+      'Galaxy S20': ['S20', 'S20+', 'S20 Ultra', 'S20 FE'],
+      'Galaxy Z Fold': ['Fold6', 'Fold5', 'Fold4', 'Fold3', 'Fold2'],
+      'Galaxy Z Flip': ['Flip6', 'Flip5', 'Flip4', 'Flip3', 'Flip (2020)'],
+      'Galaxy A5x': ['A55', 'A54', 'A53', 'A52s', 'A52', 'A51'],
+      'Galaxy A3x': ['A35', 'A34'],
+      'Galaxy A1x': ['A15', 'A14'],
+      'Galaxy M3x': ['M34', 'M33', 'M32', 'M31'],
+      'Galaxy M2x': ['M22', 'M21'],
+      'Galaxy M1x': ['M13', 'M12', 'M11'],
+      'Galaxy Note20': ['Note20', 'Note20 Ultra'],
+      'Xiaomi 14': ['14', '14 Pro', '14 Ultra'],
+      'Xiaomi 13': ['13', '13 Pro', '13 Ultra', '13 Lite', '13T', '13T Pro'],
+      'Xiaomi 12': ['12', '12 Pro', '12 Lite', '12X', '12T', '12T Pro'],
+      'Xiaomi Mi 11': ['Mi 11', 'Mi 11 Pro', 'Mi 11 Ultra', 'Mi 11 Lite', 'Mi 11i'],
+      'Xiaomi Mi 10': ['Mi 10', 'Mi 10 Pro', 'Mi 10 Lite', 'Mi 10T', 'Mi 10T Pro'],
+      'Redmi Note 13': ['Note 13 4G', 'Note 13 5G', 'Note 13 Pro 4G', 'Note 13 Pro 5G', 'Note 13 Pro+ 5G'],
+      'Redmi Note 12': ['Note 12 4G', 'Note 12 5G', 'Note 12 Pro 5G', 'Note 12 Pro+ 5G', 'Note 12S'],
+      'Redmi Note 11': ['Note 11', 'Note 11S', 'Note 11 Pro', 'Note 11 Pro 5G'],
+      'Redmi Note 10': ['Note 10', 'Note 10S', 'Note 10 Pro', 'Note 10 5G'],
+      'Redmi Note 9': ['Note 9', 'Note 9S', 'Note 9 Pro'],
+      'Redmi 13': ['13C'], 'Redmi 12': ['12', '12C'], 'Redmi 10': ['10', '10C', '10 2022'], 'Redmi 9': ['9', '9A', '9C', '9T'],
+      'Redmi K-Series': ['K60', 'K60 Pro', 'K50', 'K50 Pro', 'K40', 'K40 Pro'],
+      'Redmi A-Series': ['A1', 'A2', 'A3'],
+      'Poco F6': ['F6', 'F6 Pro'], 'Poco F5': ['F5', 'F5 Pro'], 'Poco F4': ['F4', 'F4 GT'], 'Poco F3': ['F3'],
+      'Poco X6': ['X6', 'X6 Pro'], 'Poco X5': ['X5', 'X5 Pro'], 'Poco X4': ['X4 Pro', 'X4 GT'], 'Poco X3': ['X3', 'X3 Pro', 'X3 NFC'],
+      'Poco M6': ['M6', 'M6 Pro 4G', 'M6 Pro 5G'], 'Poco M5': ['M5', 'M5s'], 'Poco M4': ['M4 Pro 5G', 'M4 5G'], 'Poco M3': ['M3', 'M3 Pro 5G'],
+      'Poco C-Series': ['C65', 'C55', 'C40'],
+      'Pixel 8': ['8', '8 Pro', '8a'], 'Pixel 7': ['7', '7 Pro', '7a'], 'Pixel 6': ['6', '6 Pro', '6a'], 'Pixel 5': ['5', '5a'],
+      'OnePlus 12': ['12', '12R'], 'OnePlus 11': ['11', '11R'], 'OnePlus 10': ['10 Pro', '10T', '10R'], 'OnePlus 9': ['9', '9 Pro', '9R'], 'OnePlus 8': ['8', '8 Pro', '8T'],
+      'OnePlus Nord': ['Nord 3', 'Nord 2T', 'Nord CE 3', 'Nord CE 2 Lite'],
+      'Oppo Find X': ['Find X6 Pro', 'Find X5 Pro', 'Find X3 Pro', 'Find X2 Pro'],
+      'Oppo Reno': ['Reno11', 'Reno10', 'Reno8', 'Reno7', 'Reno6'],
+      'Oppo A series': ['A98', 'A78', 'A58', 'A38'],
+      'Realme GT': ['GT 6', 'GT 6T', 'GT Neo 6', 'GT 5', 'GT 3', 'GT 2 Pro'],
+      'Realme Narzo': ['Narzo 70 Pro', 'Narzo 60', 'Narzo 50'],
+      'Realme 12': ['12 Pro+', '12 Pro', '12+'], 'Realme 11': ['11 Pro+', '11 Pro', '11x'],
+      'Realme C-Series': ['C67', 'C55', 'C53'],
+      'Moto Edge': ['Edge 50 Ultra', 'Edge 50 Pro', 'Edge 40 Neo', 'Edge 30 Fusion'],
+      'Moto G': ['G84', 'G54', 'G24', 'G14'],
+      'Moto Razr': ['Razr 40 Ultra', 'Razr 40'],
+      'Honor Magic': ['Magic6 Pro', 'Magic5 Pro', 'Magic V2'],
+      'Honor 90': ['90', '90 Lite'], 'Honor 70': ['70'],
+      'Honor X-Series': ['X9b', 'X8b', 'X7b'],
+      'Vivo X-Series': ['X100 Pro', 'X90 Pro', 'X80 Pro'],
+      'Vivo V-Series': ['V30 Pro', 'V29', 'V27'],
+      'Vivo Y-Series': ['Y200', 'Y100', 'Y56'],
+      'Vivo iQOO': ['iQOO 12', 'iQOO Neo 9 Pro', 'iQOO Z9'],
+      'Sony Xperia 1': ['1 VI', '1 V', '1 IV', '1 III'],
+      'Sony Xperia 5': ['5 V', '5 IV', '5 III'],
+      'Sony Xperia 10': ['10 VI', '10 V', '10 IV'],
+      'Asus ROG Phone': ['ROG Phone 8', 'ROG Phone 7', 'ROG Phone 6'],
+      'Asus Zenfone': ['Zenfone 11', 'Zenfone 10', 'Zenfone 9'],
+      'Nokia G-Series': ['G60', 'G42', 'G22'], 'Nokia X-Series': ['X30', 'X20'], 'Nokia C-Series': ['C32', 'C22']
+    };
+
+    // El resto del script sigue igual, no necesita cambios
+    
+    try { if(window.emailjs && EMAILJS_PUBLIC_KEY !== 'PEGA_AQUI_TU_PUBLIC_KEY') { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } } catch(e) { console.warn('EmailJS init falló.', e); }
+    const selection = { brand:'', model:'', version:'', pattern:'Liso', patternOther:'', filament:'', instructions:'', firstName:'', lastName:'', nameOnCase:'', email:'', phone:'' };
+    const elements = {
+      brandSelect: document.getElementById('brandSelect'), stepModel: document.getElementById('step-model'), modelList: document.getElementById('modelList'), modelSearch: document.getElementById('modelSearch'), stepVersion: document.getElementById('step-version'), versionSelect: document.getElementById('versionSelect'), stepPattern: document.getElementById('step-pattern'), patternSelect: document.getElementById('patternSelect'), patternOther: document.getElementById('patternOther'), stepFilament: document.getElementById('step-filament'), filaments: document.querySelectorAll('.filament'), filamentInput: document.getElementById('filamentInput'), stepInstructions: document.getElementById('step-instructions'), instructions: document.getElementById('instructions'), firstName: document.getElementById('firstName'), lastName: document.getElementById('lastName'), nameOnCase: document.getElementById('nameOnCase'), contactEmail: document.getElementById('contactEmail'), phone: document.getElementById('phone'), pedirBtn: document.getElementById('pedirBtn'),
+      summary: { brand: document.getElementById('sumBrand'), model: document.getElementById('sumModel'), version: document.getElementById('sumVersion'), pattern: document.getElementById('sumPattern'), filament: document.getElementById('sumFilament'), instructions: document.getElementById('sumInstructions'), name: document.getElementById('sumName'), email: document.getElementById('sumEmail'), phone: document.getElementById('sumPhone'), },
+      modal: { back: document.getElementById('modalBack'), content: document.getElementById('modalContent'), cancel: document.getElementById('modalCancel'), confirm: document.getElementById('modalConfirm') }
+    };
+    function show(el) { if (el) { el.classList.remove('hidden'); el.classList.add('visible'); el.style.display = 'block'; } }
+    function hide(el) { if (el) { el.classList.add('hidden'); el.classList.remove('visible'); el.style.display = 'none'; } }
+    function updateSummary() {
+      elements.summary.brand.textContent = selection.brand || '—'; elements.summary.model.textContent = selection.model || '—'; elements.summary.version.textContent = selection.version || '—';
+      const patternText = (selection.pattern === 'Otro') ? (selection.patternOther || 'Otro') : selection.pattern;
+      elements.summary.pattern.textContent = patternText || '—'; elements.summary.filament.textContent = selection.filament || '—'; elements.summary.instructions.textContent = selection.instructions || '—';
+      const fullName = `${selection.firstName} ${selection.lastName}`.trim();
+      elements.summary.name.textContent = fullName || '—'; elements.summary.email.textContent = selection.email || '—'; elements.summary.phone.textContent = selection.phone || '—';
+    }
+    function renderModelList(brand) {
+      const modelsForBrand = MODELS[brand] || [];
+      elements.modelList.innerHTML = '';
+      if (modelsForBrand.length === 0) { elements.modelList.innerHTML = '<div class="muted small">No hay modelos predefinidos para esta marca.</div>'; return; }
+      modelsForBrand.forEach(modelName => {
+        const div = document.createElement('div'); div.className = 'model-item'; div.tabIndex = 0; div.textContent = modelName; div.dataset.modelValue = modelName; elements.modelList.appendChild(div);
+      });
+    }
+    function selectModel(modelName) {
+      selection.model = modelName;
+      const versions = VERSIONS[modelName] || [modelName];
+      elements.versionSelect.innerHTML = '';
+      versions.forEach(v => { const option = document.createElement('option'); option.value = v; option.textContent = v; elements.versionSelect.appendChild(option); });
+      selection.version = elements.versionSelect.value; updateSummary(); show(elements.stepVersion); elements.versionSelect.focus();
+    }
+    elements.brandSelect.addEventListener('change', () => {
+      selection.brand = elements.brandSelect.value; selection.model = ''; selection.version = '';
+      hide(elements.stepModel); hide(elements.stepVersion); hide(elements.stepPattern); hide(elements.stepFilament); hide(elements.stepInstructions);
+      if (selection.brand) { renderModelList(selection.brand); show(elements.stepModel); elements.modelSearch.value = ''; elements.modelSearch.focus(); }
+      updateSummary();
+    });
+    elements.modelList.addEventListener('click', (event) => { if (event.target && event.target.classList.contains('model-item')) { const selectedModel = event.target.dataset.modelValue; selectModel(selectedModel); } });
+    elements.modelSearch.addEventListener('input', () => {
+      const query = elements.modelSearch.value.trim().toLowerCase();
+      Array.from(elements.modelList.children).forEach(item => { item.style.display = item.textContent.toLowerCase().includes(query) ? 'block' : 'none'; });
+    });
+    elements.versionSelect.addEventListener('change', () => { selection.version = elements.versionSelect.value; updateSummary(); show(elements.stepPattern); });
+    elements.patternSelect.addEventListener('change', () => { selection.pattern = elements.patternSelect.value; if (selection.pattern === 'Otro') show(elements.patternOther); else hide(elements.patternOther); updateSummary(); show(elements.stepFilament); });
+    elements.filaments.forEach(el => { el.addEventListener('click', () => { selection.filament = el.dataset.value; elements.filamentInput.value = selection.filament; updateSummary(); show(elements.stepInstructions); }); });
+    ['instructions', 'firstName', 'lastName', 'nameOnCase', 'contactEmail', 'phone', 'patternOther'].forEach(key => {
+        const el = elements[key] || document.getElementById(key);
+        if (el) { el.addEventListener('input', () => { selection[key] = el.value; updateSummary(); }); }
+    });
+    function showModal(htmlContent, onConfirm) {
+        elements.modal.content.innerHTML = htmlContent; elements.modal.back.style.display = 'flex';
+        const confirmHandler = () => { if (typeof onConfirm === 'function') onConfirm(); closeModal(); };
+        elements.modal.confirm.addEventListener('click', confirmHandler, { once: true });
+    }
+    function closeModal() { elements.modal.back.style.display = 'none'; }
+    elements.modal.cancel.addEventListener('click', closeModal);
+    elements.modal.back.addEventListener('click', (e) => { if (e.target === elements.modal.back) closeModal(); });
+    elements.pedirBtn.addEventListener('click', () => {
+        const summaryHtml = `<div><strong>Marca:</strong> ${escapeHtml(selection.brand)}</div> ... (resto del resumen)`;
+        showModal(summaryHtml, () => sendEmail());
+    });
+    function sendEmail() {
+        if (EMAILJS_PUBLIC_KEY === 'PEGA_AQUI_TU_PUBLIC_KEY' || !window.emailjs) { alert('El servicio de correo no está configurado...'); fallbackMailto(selection); return; }
+        const confirmBtn = elements.modal.confirm; confirmBtn.disabled = true; confirmBtn.textContent = 'Enviando...';
+        const templateParams = { ...selection, to_email: OWNER_EMAIL, subject: 'Nuevo pedido - Funda Personalizada' };
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+            .then(() => { alert('Pedido enviado con éxito.'); window.location.reload(); }, (error) => {
+                console.error('Fallo al enviar con EmailJS:', error); alert('Hubo un error al enviar el pedido...'); fallbackMailto(templateParams);
+                confirmBtn.disabled = false; confirmBtn.textContent = 'Confirmar y enviar';
+            });
+    }
+    function fallbackMailto(params) {
+        const body = Object.entries(params).map(([key, value]) => `${key}: ${value}`).join('\n');
+        const mailto = `mailto:${encodeURIComponent(OWNER_EMAIL)}?subject=${encodeURIComponent(params.subject || 'Pedido Funda 3D')}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailto;
+    }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]); }
+    hide(elements.stepModel); hide(elements.stepVersion); hide(elements.stepPattern); hide(elements.stepFilament); hide(elements.stepInstructions); hide(elements.patternOther);
+  });
+  </script>
+</body>
+</html>
